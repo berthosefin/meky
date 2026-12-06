@@ -21,7 +21,9 @@ function writeAll(codes: UssdCode[]): void {
 }
 
 export function listCodes(): UssdCode[] {
-  return readAll().sort((a, b) => a.createdAt - b.createdAt);
+  return readAll().sort(
+    (a, b) => Number(b.pinned === true) - Number(a.pinned === true) || a.createdAt - b.createdAt
+  );
 }
 
 export function getCode(id: string): UssdCode | undefined {
@@ -37,6 +39,15 @@ export function saveCode(code: UssdCode): void {
     codes.push(code);
   }
   writeAll(codes);
+}
+
+export function togglePinned(id: string): UssdCode | undefined {
+  const codes = readAll();
+  const code = codes.find((item) => item.id === id);
+  if (!code) return undefined;
+  code.pinned = code.pinned !== true;
+  writeAll(codes);
+  return code;
 }
 
 export function deleteCode(id: string): void {

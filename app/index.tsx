@@ -1,18 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Alert, FlatList, Image, Pressable, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Alert, FlatList, Image, Pressable, Text, TextInput, View } from 'react-native';
 
 import { Card, CardTitle, CodePreview } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { useIconColor } from '@/lib/theme';
-import { deleteCode, listCodes } from '@/storage/storage';
+import { filterCodes } from '@/lib/filterCodes';
+import { useIconColor, usePrimaryColor } from '@/lib/theme';
+import { deleteCode, listCodes, togglePinned } from '@/storage/storage';
 import type { UssdCode } from '@/types';
 
 export default function HomeScreen() {
   const router = useRouter();
   const [codes, setCodes] = useState<UssdCode[]>([]);
+  const [query, setQuery] = useState('');
   const iconColor = useIconColor();
+  const primaryColor = usePrimaryColor();
+  const filtered = useMemo(() => filterCodes(codes, query), [codes, query]);
 
   useFocusEffect(
     useCallback(() => {
@@ -32,6 +36,11 @@ export default function HomeScreen() {
         },
       },
     ]);
+  };
+
+  const togglePin = (id: string) => {
+    togglePinned(id);
+    setCodes(listCodes());
   };
 
   const openCode = (id: string) => router.push(`/code/${id}`);
@@ -66,27 +75,66 @@ export default function HomeScreen() {
         </View>
       ) : (
         <View className="flex-1 bg-background">
-          <FlatList
-            data={codes}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={{ gap: 8, padding: 16, paddingBottom: 96 }}
-            renderItem={({ item }) => (
-              <Card onPress={() => openCode(item.id)} onLongPress={() => confirmDelete(item)}>
-                <View className="flex-row items-center justify-between">
-                  <CardTitle>{item.name}</CardTitle>
-                  <View className="flex-row gap-4">
-                    <Pressable onPress={() => router.push(`/code/${item.id}?edit=1`)} hitSlop={8}>
-                      <Ionicons name="create-outline" size={20} color={iconColor} />
-                    </Pressable>
-                    <Pressable onPress={() => confirmDelete(item)} hitSlop={8}>
-                      <Ionicons name="trash-outline" size={20} color={iconColor} />
-                    </Pressable>
+          <View className="px-4 pt-4">
+            <View className="h-11 flex-row items-center rounded-md border border-input bg-card px-3">
+              <Ionicons name="search" size={18} color={iconColor} />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Rechercher un code"
+                placeholderTextColor="rgb(var(--muted-foreground))"
+                className="flex-1 px-2 text-base text-foreground"
+                returnKeyType="search"
+                accessibilityLabel="Rechercher un code"
+              />
+              {query.length > 0 && (
+                <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityLabel="Effacer la recherche">
+                  <Ionicons name="close-circle" size={18} color={iconColor} />
+                </Pressable>
+              )}
+            </View>
+          </View>
+          {filtered.length === 0 ? (
+            <EmptyState
+              title="Aucun résultat"
+              description={`Aucun code ne correspond à "${query.trim()}".`}
+              actionLabel="Effacer la recherche"
+              onAction={() => setQuery('')}
+            />
+          ) : (
+            <FlatList
+              data={filtered}
+              keyExtractor={(item) => item.id}
+              contentContainerStyle={{ gap: 8, padding: 16, paddingBottom: 96 }}
+              renderItem={({ item }) => (
+                <Card onPress={() => openCode(item.id)} onLongPress={() => confirmDelete(item)}>
+                  <View className="flex-row items-center justify-between">
+                    <CardTitle>{item.name}</CardTitle>
+                    <View className="flex-row gap-4">
+                      <Pressable
+                        onPress={() => togglePin(item.id)}
+                        hitSlop={8}
+                        accessibilityLabel={item.pinned ? 'Désépingler' : 'Épingler'}
+                      >
+                        <Ionicons
+                          name={item.pinned ? 'pin' : 'pin-outline'}
+                          size={20}
+                          color={item.pinned ? primaryColor : iconColor}
+                        />
+                      </Pressable>
+                      <Pressable onPress={() => router.push(`/code/${item.id}?edit=1`)} hitSlop={8}>
+                        <Ionicons name="create-outline" size={20} color={iconColor} />
+                      </Pressable>
+                      <Pressable onPress={() => confirmDelete(item)} hitSlop={8}>
+                        <Ionicons name="trash-outline" size={20} color={iconColor} />
+                      </Pressable>
+                    </View>
                   </View>
-                </View>
-                <CodePreview>{item.code}</CodePreview>
-              </Card>
-            )}
-          />
+                  <CodePreview>{item.code}</CodePreview>
+                </Card>
+              )}
+            />
+          )}
           <Fab onPress={() => router.push('/code/new')} />
         </View>
       )}

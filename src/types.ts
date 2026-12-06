@@ -13,4 +13,5 @@ export interface UssdCode {
   variables: Variable[];
   createdAt: number;
   updatedAt: number;
+  pinned?: boolean;
 }
