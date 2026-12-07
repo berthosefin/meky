@@ -11,7 +11,7 @@ jest.mock('react-native-mmkv', () => {
 });
 
 import type { UssdCode } from '../../types';
-import { deleteCode, listCodes, saveCode, togglePinned } from '../storage';
+import { deleteCode, listCodes, mergeCodes, replaceAllCodes, saveCode, togglePinned } from '../storage';
 
 function makeCode(partial: Partial<UssdCode> & { id: string }): UssdCode {
   return {
@@ -47,6 +47,32 @@ describe('listCodes', () => {
     expect(first.id).toBe('pinned');
     expect(second.id).toBe('legacy');
     expect(second.pinned).toBeUndefined();
+  });
+});
+
+describe('replaceAllCodes', () => {
+  it('replaces the whole notebook', () => {
+    saveCode(makeCode({ id: 'old' }));
+    const incoming = [makeCode({ id: 'new', pinned: true })];
+
+    replaceAllCodes(incoming);
+
+    expect(listCodes().map((code) => code.id)).toEqual(['new']);
+    expect(listCodes()[0].pinned).toBe(true);
+  });
+});
+
+describe('mergeCodes', () => {
+  it('merges incoming codes and preserves favorites', () => {
+    saveCode(makeCode({ id: 'a', updatedAt: 10 }));
+    const incoming = [makeCode({ id: 'a', updatedAt: 20, pinned: true }), makeCode({ id: 'b' })];
+
+    const result = mergeCodes(incoming);
+
+    expect(result.added).toBe(1);
+    expect(result.updated).toBe(1);
+    expect(listCodes().map((code) => code.id)).toEqual(['a', 'b']);
+    expect(listCodes()[0].pinned).toBe(true);
   });
 });
 

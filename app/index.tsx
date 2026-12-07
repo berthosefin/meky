@@ -56,9 +56,14 @@ export default function HomeScreen() {
             />
           ),
           headerRight: () => (
-            <Pressable onPress={() => router.push('/fees')} hitSlop={8}>
-              <Ionicons name="calculator-outline" size={22} color={iconColor} />
-            </Pressable>
+            <View className="flex-row items-center gap-4">
+              <Pressable onPress={() => router.push('/backup')} hitSlop={8} accessibilityLabel="Sauvegarde">
+                <Ionicons name="archive-outline" size={22} color={iconColor} />
+              </Pressable>
+              <Pressable onPress={() => router.push('/fees')} hitSlop={8} accessibilityLabel="Frais et économies">
+                <Ionicons name="calculator-outline" size={22} color={iconColor} />
+              </Pressable>
+            </View>
           ),
         }}
       />

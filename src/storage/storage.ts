@@ -1,5 +1,6 @@
 import { createMMKV } from 'react-native-mmkv';
 
+import { mergeCodes as mergeCodeLists, type MergeResult } from '../lib/backup';
 import type { UssdCode } from '../types';
 
 const storage = createMMKV({ id: 'meky' });
@@ -39,6 +40,16 @@ export function saveCode(code: UssdCode): void {
     codes.push(code);
   }
   writeAll(codes);
+}
+
+export function replaceAllCodes(codes: UssdCode[]): void {
+  writeAll(codes);
+}
+
+export function mergeCodes(incoming: UssdCode[]): MergeResult {
+  const result = mergeCodeLists(readAll(), incoming);
+  writeAll(result.codes);
+  return result;
 }
 
 export function togglePinned(id: string): UssdCode | undefined {
