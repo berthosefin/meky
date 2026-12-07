@@ -5,6 +5,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useI18n } from '@/i18n/I18nProvider';
+import { buildCodeRecord } from '@/lib/codeRecord';
 import { extractVariables } from '@/lib/parseCode';
 import { generateId, saveCode } from '@/storage/storage';
 import type { UssdCode } from '@/types';
@@ -30,15 +31,14 @@ export function CodeForm({ initial }: CodeFormProps) {
     setCodeError(nextCode ? undefined : t('form.codeRequired'));
     if (!nextName || !nextCode) return;
 
-    const now = Date.now();
-    const record: UssdCode = {
-      id: initial?.id ?? generateId(),
-      name: nextName,
-      code: nextCode,
+    const record = buildCodeRecord(
+      initial,
+      initial?.id ?? generateId(),
+      nextName,
+      nextCode,
       variables,
-      createdAt: initial?.createdAt ?? now,
-      updatedAt: now,
-    };
+      Date.now()
+    );
     saveCode(record);
     router.back();
   };

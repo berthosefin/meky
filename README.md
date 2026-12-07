@@ -14,10 +14,11 @@ Meky is an offline Android notebook for USSD codes. Save the USSD formulas you u
 - **One-tap launch** in the Android dialer via a percent-encoded `tel:` URI (no call permission required).
 - **Search** codes by name or formula.
 - **Pin favorites** so your most-used codes stay at the top of the list.
+- **Backup & restore** — export the whole notebook to a versioned JSON file and import it again (merge or replace), with no account and no cloud.
 - **Fees & savings calculator** for withdrawals and transfers (generic rate tables, fully offline).
 - **100% offline** — all data is stored locally on the device with MMKV.
 - **Automatic dark/light theme** following the system preference.
-- **French interface**, with a bilingual French/English download site.
+- **Bilingual French/English interface** — detected from the device language (French fallback), with a manual switch that is remembered. The download site is bilingual too.
 
 ## Tech stack
 
