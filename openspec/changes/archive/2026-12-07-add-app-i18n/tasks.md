@@ -34,5 +34,5 @@
 - [x] 6.1 `npm test` — tous les tests passent
 - [x] 6.2 `npx tsc --noEmit` — types OK
 - [x] 6.3 `openspec validate add-app-i18n --strict` — delta valide
-- [ ] 6.4 Vérification manuelle : bascule immédiate, persistance après redémarrage, appareil FR/EN/autre, aucun libellé français restant en anglais
-- [ ] 6.5 Nouveau build EAS (`expo-localization` ajouté)
+- [ ] 6.4 Vérification manuelle : bascule immédiate, persistance après redémarrage, appareil FR/EN/autre, aucun libellé français restant en anglais — **N/A** (aucun appareil ici)
+- [ ] 6.5 Nouveau build EAS (`expo-localization` ajouté) — **en attente** : build `b36f4acd-5322-418a-bd38-a3984cd60cae` lancé sur la file gratuite

@@ -36,4 +36,4 @@
 - [x] 6.1 `npm test` — tous les tests passent
 - [x] 6.2 `npx tsc --noEmit` — types OK
 - [x] 6.3 `openspec validate add-code-backup --strict` — delta valide
-- [ ] 6.4 Nouveau build EAS (modules natifs ajoutés) et vérification manuelle sur appareil : export, import fusion, import remplacement, fichier invalide
+- [ ] 6.4 Nouveau build EAS (modules natifs ajoutés) et vérification manuelle sur appareil : export, import fusion, import remplacement, fichier invalide — **en attente** : build `a234083d-447f-4b0b-acce-004bdedb1d18` IN_QUEUE sur la file gratuite ; vérification manuelle N/A (aucun appareil ici)
