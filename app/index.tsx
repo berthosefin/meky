@@ -7,11 +7,13 @@ import { Card, CardTitle, CodePreview } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { filterCodes } from '@/lib/filterCodes';
 import { useIconColor, usePrimaryColor } from '@/lib/theme';
+import { useI18n } from '@/i18n/I18nProvider';
 import { deleteCode, listCodes, togglePinned } from '@/storage/storage';
 import type { UssdCode } from '@/types';
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { t, lang, setLang } = useI18n();
   const [codes, setCodes] = useState<UssdCode[]>([]);
   const [query, setQuery] = useState('');
   const iconColor = useIconColor();
@@ -25,10 +27,10 @@ export default function HomeScreen() {
   );
 
   const confirmDelete = (code: UssdCode) => {
-    Alert.alert('Supprimer', `Supprimer "${code.name}" ?`, [
-      { text: 'Annuler', style: 'cancel' },
+    Alert.alert(t('home.deleteTitle'), t('home.deleteMessage', { name: code.name }), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Supprimer',
+        text: t('home.deleteConfirm'),
         style: 'destructive',
         onPress: () => {
           deleteCode(code.id);
@@ -57,10 +59,25 @@ export default function HomeScreen() {
           ),
           headerRight: () => (
             <View className="flex-row items-center gap-4">
-              <Pressable onPress={() => router.push('/backup')} hitSlop={8} accessibilityLabel="Sauvegarde">
+              <Pressable
+                onPress={() => setLang(lang === 'fr' ? 'en' : 'fr')}
+                hitSlop={8}
+                accessibilityLabel={lang === 'fr' ? 'English' : 'Français'}
+              >
+                <Text className="text-sm font-semibold text-foreground">{lang === 'fr' ? 'EN' : 'FR'}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => router.push('/backup')}
+                hitSlop={8}
+                accessibilityLabel={t('nav.backupA11y')}
+              >
                 <Ionicons name="archive-outline" size={22} color={iconColor} />
               </Pressable>
-              <Pressable onPress={() => router.push('/fees')} hitSlop={8} accessibilityLabel="Frais et économies">
+              <Pressable
+                onPress={() => router.push('/fees')}
+                hitSlop={8}
+                accessibilityLabel={t('nav.feesA11y')}
+              >
                 <Ionicons name="calculator-outline" size={22} color={iconColor} />
               </Pressable>
             </View>
@@ -71,9 +88,9 @@ export default function HomeScreen() {
       {codes.length === 0 ? (
         <View className="flex-1 bg-background">
           <EmptyState
-            title="Aucun code enregistré"
-            description="Ajoutez votre premier code USSD pour le retrouver facilement."
-            actionLabel="Ajouter un code"
+            title={t('home.emptyTitle')}
+            description={t('home.emptyDescription')}
+            actionLabel={t('home.addAction')}
             onAction={() => router.push('/code/new')}
           />
           <Fab onPress={() => router.push('/code/new')} />
@@ -86,14 +103,18 @@ export default function HomeScreen() {
               <TextInput
                 value={query}
                 onChangeText={setQuery}
-                placeholder="Rechercher un code"
+                placeholder={t('home.searchPlaceholder')}
                 placeholderTextColor="rgb(var(--muted-foreground))"
                 className="flex-1 px-2 text-base text-foreground"
                 returnKeyType="search"
-                accessibilityLabel="Rechercher un code"
+                accessibilityLabel={t('home.searchPlaceholder')}
               />
               {query.length > 0 && (
-                <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityLabel="Effacer la recherche">
+                <Pressable
+                  onPress={() => setQuery('')}
+                  hitSlop={8}
+                  accessibilityLabel={t('home.clearSearch')}
+                >
                   <Ionicons name="close-circle" size={18} color={iconColor} />
                 </Pressable>
               )}
@@ -101,9 +122,9 @@ export default function HomeScreen() {
           </View>
           {filtered.length === 0 ? (
             <EmptyState
-              title="Aucun résultat"
-              description={`Aucun code ne correspond à "${query.trim()}".`}
-              actionLabel="Effacer la recherche"
+              title={t('home.noResultTitle')}
+              description={t('home.noResultDescription', { query: query.trim() })}
+              actionLabel={t('home.clearSearch')}
               onAction={() => setQuery('')}
             />
           ) : (
@@ -119,7 +140,7 @@ export default function HomeScreen() {
                       <Pressable
                         onPress={() => togglePin(item.id)}
                         hitSlop={8}
-                        accessibilityLabel={item.pinned ? 'Désépingler' : 'Épingler'}
+                        accessibilityLabel={item.pinned ? t('common.unpin') : t('common.pin')}
                       >
                         <Ionicons
                           name={item.pinned ? 'pin' : 'pin-outline'}

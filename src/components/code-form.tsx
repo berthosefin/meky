@@ -4,6 +4,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useI18n } from '@/i18n/I18nProvider';
 import { extractVariables } from '@/lib/parseCode';
 import { generateId, saveCode } from '@/storage/storage';
 import type { UssdCode } from '@/types';
@@ -12,10 +13,9 @@ interface CodeFormProps {
   initial?: UssdCode;
 }
 
-const USSD_HINT = 'Utilisez {NOM} pour marquer les variables. Ex: #1*4*1*{NUMERO}*{MONTANT}#';
-
 export function CodeForm({ initial }: CodeFormProps) {
   const router = useRouter();
+  const { t } = useI18n();
   const [name, setName] = useState(initial?.name ?? '');
   const [code, setCode] = useState(initial?.code ?? '');
   const [nameError, setNameError] = useState<string | undefined>();
@@ -26,8 +26,8 @@ export function CodeForm({ initial }: CodeFormProps) {
   const handleSave = () => {
     const nextName = name.trim();
     const nextCode = code.trim();
-    setNameError(nextName ? undefined : 'Le nom est requis');
-    setCodeError(nextCode ? undefined : 'La formule est requise');
+    setNameError(nextName ? undefined : t('form.nameRequired'));
+    setCodeError(nextCode ? undefined : t('form.codeRequired'));
     if (!nextName || !nextCode) return;
 
     const now = Date.now();
@@ -44,31 +44,45 @@ export function CodeForm({ initial }: CodeFormProps) {
   };
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4 p-4 pb-12" automaticallyAdjustKeyboardInsets>
-      <Input label="Nom" value={name} onChangeText={setName} placeholder="Ex: MVola Retrait" error={nameError} />
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerClassName="gap-4 p-4 pb-12"
+      automaticallyAdjustKeyboardInsets
+    >
       <Input
-        label="Code USSD"
+        label={t('form.name')}
+        value={name}
+        onChangeText={setName}
+        placeholder={t('form.namePlaceholder')}
+        error={nameError}
+      />
+      <Input
+        label={t('form.code')}
         value={code}
         onChangeText={setCode}
-        placeholder="#1*4*1*{NUMERO}*{MONTANT}#"
+        placeholder={t('form.codePlaceholder')}
         error={codeError}
-        hint={USSD_HINT}
+        hint={t('form.codeHint')}
         autoCapitalize="characters"
         autoCorrect={false}
         multiline
       />
       {variables.length > 0 && (
         <View className="rounded-lg border border-border bg-card p-4">
-          <Text className="mb-2 text-sm font-semibold text-foreground">Variables détectées</Text>
+          <Text className="mb-2 text-sm font-semibold text-foreground">{t('form.detected')}</Text>
           {variables.map((variable) => (
             <View key={variable.name} className="flex-row items-center justify-between py-1">
-              <Text className="font-mono text-sm text-foreground">{"{"}{variable.name}{"}"}</Text>
+              <Text className="font-mono text-sm text-foreground">
+                {'{'}
+                {variable.name}
+                {'}'}
+              </Text>
               <Text className="text-xs capitalize text-muted-foreground">{variable.type}</Text>
             </View>
           ))}
         </View>
       )}
-      <Button title={initial ? 'Mettre à jour' : 'Sauvegarder'} onPress={handleSave} />
+      <Button title={initial ? t('form.update') : t('form.save')} onPress={handleSave} />
     </ScrollView>
   );
 }
