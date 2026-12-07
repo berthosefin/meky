@@ -3,6 +3,7 @@ import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, Image, Pressable, Text, TextInput, View } from 'react-native';
 
+import { HomeActionsMenu } from '@/components/home-actions-menu';
 import { Card, CardTitle, CodePreview } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { filterCodes } from '@/lib/filterCodes';
@@ -13,9 +14,10 @@ import type { UssdCode } from '@/types';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { t, lang, setLang } = useI18n();
+  const { t } = useI18n();
   const [codes, setCodes] = useState<UssdCode[]>([]);
   const [query, setQuery] = useState('');
+  const [menuVisible, setMenuVisible] = useState(false);
   const iconColor = useIconColor();
   const primaryColor = usePrimaryColor();
   const filtered = useMemo(() => filterCodes(codes, query), [codes, query]);
@@ -58,32 +60,18 @@ export default function HomeScreen() {
             />
           ),
           headerRight: () => (
-            <View className="flex-row items-center gap-4">
-              <Pressable
-                onPress={() => setLang(lang === 'fr' ? 'en' : 'fr')}
-                hitSlop={8}
-                accessibilityLabel={lang === 'fr' ? 'English' : 'Français'}
-              >
-                <Text className="text-sm font-semibold text-foreground">{lang === 'fr' ? 'EN' : 'FR'}</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => router.push('/backup')}
-                hitSlop={8}
-                accessibilityLabel={t('nav.backupA11y')}
-              >
-                <Ionicons name="archive-outline" size={22} color={iconColor} />
-              </Pressable>
-              <Pressable
-                onPress={() => router.push('/fees')}
-                hitSlop={8}
-                accessibilityLabel={t('nav.feesA11y')}
-              >
-                <Ionicons name="calculator-outline" size={22} color={iconColor} />
-              </Pressable>
-            </View>
+            <Pressable
+              onPress={() => setMenuVisible(true)}
+              hitSlop={8}
+              accessibilityLabel={t('home.menuA11y')}
+            >
+              <Ionicons name="ellipsis-vertical" size={22} color={iconColor} />
+            </Pressable>
           ),
         }}
       />
+
+      <HomeActionsMenu visible={menuVisible} onClose={() => setMenuVisible(false)} />
 
       {codes.length === 0 ? (
         <View className="flex-1 bg-background">

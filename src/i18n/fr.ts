@@ -5,6 +5,7 @@ export const fr = {
   'common.delete': 'Supprimer',
   'common.pin': 'Épingler',
   'common.unpin': 'Désépingler',
+  'common.close': 'Fermer',
 
   'nav.title': 'Meky',
   'nav.fees': 'Frais & économies',
@@ -20,6 +21,9 @@ export const fr = {
 
   'home.searchPlaceholder': 'Rechercher un code',
   'home.clearSearch': 'Effacer la recherche',
+  'home.menuTitle': 'Actions',
+  'home.menuA11y': 'Plus d’options',
+  'home.menuLanguage': 'Langue',
   'home.emptyTitle': 'Aucun code enregistré',
   'home.emptyDescription': 'Ajoutez votre premier code USSD pour le retrouver facilement.',
   'home.addAction': 'Ajouter un code',

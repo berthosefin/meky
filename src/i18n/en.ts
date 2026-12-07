@@ -5,6 +5,7 @@ export const en = {
   'common.delete': 'Delete',
   'common.pin': 'Pin',
   'common.unpin': 'Unpin',
+  'common.close': 'Close',
 
   'nav.title': 'Meky',
   'nav.fees': 'Fees & savings',
@@ -20,6 +21,9 @@ export const en = {
 
   'home.searchPlaceholder': 'Search for a code',
   'home.clearSearch': 'Clear search',
+  'home.menuTitle': 'Actions',
+  'home.menuA11y': 'More options',
+  'home.menuLanguage': 'Language',
   'home.emptyTitle': 'No saved codes',
   'home.emptyDescription': 'Add your first USSD code to find it easily.',
   'home.addAction': 'Add a code',
