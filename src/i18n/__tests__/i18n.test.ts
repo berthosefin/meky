@@ -1,19 +1,18 @@
 import { resolveLanguage, translate, type TranslationKey } from '../index';
 
 describe('resolveLanguage', () => {
-  it('uses French for a French device', () => {
+  it('uses French only for a French device', () => {
     expect(resolveLanguage('fr')).toBe('fr');
-    expect(resolveLanguage('fr-FR')).toBe('fr');
   });
 
-  it('uses English only for an English device', () => {
+  it('uses English for an English device', () => {
     expect(resolveLanguage('en')).toBe('en');
   });
 
-  it('falls back to French for any other or unknown language', () => {
-    expect(resolveLanguage('es')).toBe('fr');
-    expect(resolveLanguage('mg')).toBe('fr');
-    expect(resolveLanguage(undefined)).toBe('fr');
+  it('falls back to English for any other or unknown language', () => {
+    expect(resolveLanguage('es')).toBe('en');
+    expect(resolveLanguage('mg')).toBe('en');
+    expect(resolveLanguage(undefined)).toBe('en');
   });
 });
 

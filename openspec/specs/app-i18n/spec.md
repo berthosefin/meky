@@ -20,7 +20,7 @@ Toutes les chaînes visibles de l'application SHALL être disponibles en frança
 - **THEN** la valeur est insérée correctement dans la phrase de la langue active
 
 ### Requirement: Détection de la langue de l'appareil
-En l'absence de préférence enregistrée, le système SHALL choisir la langue initiale selon la langue de l'appareil : français si l'appareil est en français, anglais si l'appareil est en anglais, et **français pour toute autre langue** (fallback français).
+En l'absence de préférence enregistrée, le système SHALL choisir la langue initiale selon la langue de l'appareil : français si l'appareil est en français, **anglais pour toute autre langue**, y compris l'anglais, les langues non supportées et les langues indéterminées (fallback anglais).
 
 #### Scenario: Appareil en français
 - **WHEN** l'application est ouverte pour la première fois sur un appareil configuré en français
@@ -32,11 +32,11 @@ En l'absence de préférence enregistrée, le système SHALL choisir la langue i
 
 #### Scenario: Langue non supportée
 - **WHEN** l'application est ouverte sur un appareil configuré dans une langue autre que le français ou l'anglais
-- **THEN** l'interface s'affiche en français
+- **THEN** l'interface s'affiche en anglais
 
 #### Scenario: Langue indéterminée
 - **WHEN** la langue de l'appareil ne peut pas être déterminée
-- **THEN** l'interface s'affiche en français
+- **THEN** l'interface s'affiche en anglais
 
 ### Requirement: Préférence de langue persistée
 Le système SHALL offrir une bascule manuelle entre le français et l'anglais. Le choix de l'utilisateur SHALL être persisté localement et SHALL primer sur la détection de la langue de l'appareil aux lancements suivants.

@@ -34,7 +34,7 @@ Le système SHALL afficher des instructions pas-à-pas pour installer l'APK sur 
 - **THEN** les étapes d'autorisation et d'installation sont affichées de manière claire et ordonnée
 
 ### Requirement: Contenu bilingue FR/EN
-Le système SHALL proposer le contenu de la page en français et en anglais. La langue initiale SHALL être choisie selon la langue du navigateur du visiteur, en défaut sur le français si la langue n'est pas détectée comme anglaise. La préférence de langue choisie par le visiteur SHALL être mémorisée pour ses visites suivantes. Le contenu SHALL décrire Meky comme un carnet de codes USSD sans restriction géographique ni mention de pays d'origine.
+Le système SHALL proposer le contenu de la page en français et en anglais. La langue initiale SHALL être choisie selon la langue du navigateur du visiteur : français si la langue est détectée comme française, **anglais pour toute autre langue** (fallback anglais). La préférence de langue choisie par le visiteur SHALL être mémorisée pour ses visites suivantes. Le contenu SHALL décrire Meky comme un carnet de codes USSD sans restriction géographique ni mention de pays d'origine.
 
 #### Scenario: Bascule manuelle de langue
 - **WHEN** le visiteur active la bascule vers l'autre langue
@@ -42,6 +42,10 @@ Le système SHALL proposer le contenu de la page en français et en anglais. La 
 
 #### Scenario: Langue initiale détectée
 - **WHEN** le visiteur ouvre la page avec un navigateur en anglais
+- **THEN** le contenu initial est affiché en anglais
+
+#### Scenario: Langue non supportée
+- **WHEN** le visiteur ouvre la page avec un navigateur configuré dans une langue autre que le français ou l'anglais
 - **THEN** le contenu initial est affiché en anglais
 
 #### Scenario: Préférence mémorisée

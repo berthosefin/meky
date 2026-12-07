@@ -479,8 +479,8 @@
     var stored = null;
     try { stored = localStorage.getItem(STORAGE_KEY); } catch (e) { /* private mode */ }
     if (stored && I18N[stored]) return stored;
-    var nav = (navigator.language || (navigator.languages && navigator.languages[0]) || "fr").toLowerCase();
-    return nav.indexOf("en") === 0 ? "en" : "fr";
+    var nav = (navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase();
+    return nav.indexOf("fr") === 0 ? "fr" : "en";
   }
 
   function apply(lang) {

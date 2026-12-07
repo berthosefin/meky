@@ -8,7 +8,7 @@ export type TranslationParams = Record<string, string | number>;
 const dictionaries: Record<Language, Record<TranslationKey, string>> = { fr, en };
 
 export function resolveLanguage(languageCode?: string): Language {
-  return languageCode === 'en' ? 'en' : 'fr';
+  return languageCode === 'fr' ? 'fr' : 'en';
 }
 
 export function translate(
