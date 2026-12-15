@@ -24,6 +24,17 @@ Le système SHALL permettre de créer un code USSD composé d'un nom et d'une fo
 - **WHEN** l'utilisateur tente d'enregistrer sans nom
 - **THEN** le système empêche la sauvegarde et indique que le nom est requis
 
+### Requirement: Placeholder des variables détectées
+Le système SHALL afficher le nom de chaque variable détectée comme texte indicatif (placeholder) du champ correspondant, quel que soit le type de la variable. Le système SHALL NE PAS afficher d'exemple de valeur ni de texte indicatif vide à la place du nom de la variable.
+
+#### Scenario: Placeholder pour tous les types de variables
+- **WHEN** une formule contient les variables `{NUMERO}`, `{MONTANT}` et `{CODE}`
+- **THEN** les textes indicatifs associés sont respectivement `NUMERO`, `MONTANT` et `CODE`
+
+#### Scenario: Variable sans exemple de valeur
+- **WHEN** une variable est détectée sans exemple de valeur prédéfini
+- **THEN** son texte indicatif est le nom de la variable et non une chaîne vide
+
 ### Requirement: Lister les codes enregistrés
 Le système SHALL afficher sur la page Home la liste de tous les codes enregistrés, chacun avec son nom et un aperçu de sa formule. La liste SHALL être ordonnée en plaçant d'abord les codes épinglés, puis les autres, chaque groupe restant trié par date de création croissante. Le système SHALL fournir une recherche filtrant la liste à la frappe sur le nom et la formule, sans tenir compte de la casse. En l'absence de code, le système SHALL afficher un état vide avec une invitation à créer un premier code. Lorsqu'une recherche ne renvoie aucun résultat, le système SHALL afficher un état vide distinct proposant d'effacer la recherche.
 
@@ -76,12 +87,16 @@ Le système SHALL permettre d'épingler puis de désépingler un code depuis la 
 - **THEN** ils sont lus comme non épinglés, sans perte de données
 
 ### Requirement: Modifier un code USSD
-Le système SHALL permettre de modifier le nom et la formule d'un code existant. Les variables sont re-détectées depuis la formule modifiée et remplacées dans la fiche du code. Une modification SHALL être persistée et reflétée dans la liste.
+Le système SHALL permettre de modifier le nom et la formule d'un code existant. Les variables sont re-détectées depuis la formule modifiée et remplacées dans la fiche du code. Une modification SHALL être persistée et reflétée dans la liste ainsi que dans la page de détail dès le retour depuis l'édition.
 
 #### Scenario: Modification d'un code
 - **WHEN** l'utilisateur modifie la formule d'un code existant et valide
 - **THEN** le code est mis à jour avec sa nouvelle formule et ses nouvelles variables
 - **AND** la liste de la page Home reflète le changement
+
+#### Scenario: Retour sur la page de détail après modification
+- **WHEN** l'édition a été ouverte depuis la page de détail du code et que l'utilisateur valide la modification
+- **THEN** la page de détail affiche le nom et la formule mis à jour sans passer par la page Home
 
 ### Requirement: Supprimer un code USSD
 Le système SHALL permettre de supprimer un code. La suppression SHALL être confirmée avant d'être effective et irréversible.
