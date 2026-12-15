@@ -25,14 +25,11 @@ export function inferType(name: string): VariableType {
 }
 
 export function defaultPlaceholder(name: string): string {
-  switch (inferType(name)) {
-    case 'amount':
-      return 'Ex: 5000';
-    case 'phone':
-      return 'Ex: 0340000000';
-    default:
-      return '';
-  }
+  return name;
+}
+
+export function placeholderFor(variable: Variable): string {
+  return variable.placeholder || variable.name;
 }
 
 export function substitute(code: string, values: Record<string, string>): string {

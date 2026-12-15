@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { CodeForm } from '@/components/code-form';
@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useI18n } from '@/i18n/I18nProvider';
 import { keyboardFor } from '@/lib/keyboard';
-import { substitute } from '@/lib/parseCode';
+import { placeholderFor, substitute } from '@/lib/parseCode';
 import { useIconColor } from '@/lib/theme';
 import { launchUssd } from '@/lib/ussd';
 import { deleteCode, getCode } from '@/storage/storage';
@@ -18,7 +18,13 @@ export default function CodeScreen() {
   const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
   const router = useRouter();
   const { t } = useI18n();
-  const [code] = useState<UssdCode | undefined>(() => getCode(id));
+  const [code, setCode] = useState<UssdCode | undefined>(() => getCode(id));
+
+  useFocusEffect(
+    useCallback(() => {
+      setCode(getCode(id));
+    }, [id])
+  );
 
   if (!code) {
     return (
@@ -106,7 +112,7 @@ function ExecuteView({ code }: { code: UssdCode }) {
             label={'{'.concat(variable.name, '}')}
             value={values[variable.name] ?? ''}
             onChangeText={(text) => setValues((prev) => ({ ...prev, [variable.name]: text }))}
-            placeholder={variable.placeholder}
+            placeholder={placeholderFor(variable)}
             keyboardType={keyboardFor(variable.type)}
             error={isMissing ? t('code.valueRequired') : undefined}
           />

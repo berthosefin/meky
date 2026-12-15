@@ -1,4 +1,5 @@
-import { extractVariables, substitute } from '../parseCode';
+import type { Variable } from '../../types';
+import { extractVariables, placeholderFor, substitute } from '../parseCode';
 
 describe('extractVariables', () => {
   it('detects unique variables in order of first appearance', () => {
@@ -18,23 +19,44 @@ describe('extractVariables', () => {
   it('infers amount type for named amount variables', () => {
     const variables = extractVariables('#1*{MONTANT}#');
     expect(variables[0].type).toBe('amount');
-    expect(variables[0].placeholder).toBe('Ex: 5000');
+    expect(variables[0].placeholder).toBe('MONTANT');
   });
 
   it('infers phone type for named phone variables', () => {
     const variables = extractVariables('#1*{NUMERO}#');
     expect(variables[0].type).toBe('phone');
-    expect(variables[0].placeholder).toBe('Ex: 0340000000');
+    expect(variables[0].placeholder).toBe('NUMERO');
   });
 
-  it('defaults to text type otherwise', () => {
+  it('defaults to text type with the variable name as placeholder', () => {
     const variables = extractVariables('#1*{CODE}#');
     expect(variables[0].type).toBe('text');
+    expect(variables[0].placeholder).toBe('CODE');
+  });
+
+  it('uses the exact variable name as placeholder for every type', () => {
+    const variables = extractVariables('#1*{ NUMERO }*{MONTANT}*{CODE}#');
+    expect(variables.map((v) => v.placeholder)).toEqual(['NUMERO', 'MONTANT', 'CODE']);
   });
 
   it('trims whitespace inside braces', () => {
     const variables = extractVariables('#1*{ NUMERO }#');
     expect(variables[0].name).toBe('NUMERO');
+  });
+});
+
+describe('placeholderFor', () => {
+  it('returns the stored placeholder when present', () => {
+    expect(placeholderFor({ name: 'NUMERO', type: 'phone', placeholder: '0340000000' })).toBe('0340000000');
+  });
+
+  it('falls back to the name when the placeholder is empty', () => {
+    expect(placeholderFor({ name: 'CODE', type: 'text', placeholder: '' })).toBe('CODE');
+  });
+
+  it('falls back to the name when the placeholder is missing', () => {
+    const variable = { name: 'CODE', type: 'text' } as Variable;
+    expect(placeholderFor(variable)).toBe('CODE');
   });
 });
 
